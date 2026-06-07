@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCMS - Supply Chain Monitoring System</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    min-height:100vh;
+    background: radial-gradient(circle at top left, rgba(59,130,246,0.18), transparent 30%),
+                radial-gradient(circle at bottom right, rgba(16,185,129,0.14), transparent 20%),
+                linear-gradient(135deg,#0b1220,#16233e);
+    color:#e2e8f0;
+    overflow-x:hidden;
+}
+
+body::before{
+    content:'';
+    position:fixed;
+    inset:0;
+    background: radial-gradient(circle at 20% 20%, rgba(59,130,246,0.35), transparent 15%),
+                radial-gradient(circle at 80% 15%, rgba(139,92,246,0.22), transparent 12%),
+                radial-gradient(circle at 50% 80%, rgba(16,185,129,0.22), transparent 18%);
+    pointer-events:none;
+    filter: blur(40px);
+    z-index:-1;
+}
+
+.login-page{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:30px;
+    background: radial-gradient(circle at top left, rgba(56,189,248,0.14), transparent 20%),
+                radial-gradient(circle at bottom right, rgba(34,197,94,0.12), transparent 18%),
+                linear-gradient(135deg, #0f172a, #111827);
+    position:relative;
+    overflow:hidden;
+}
+
+.login-page::before{
+    content:'';
+    position:absolute;
+    inset:0;
+    background: radial-gradient(circle at 20% 20%, rgba(255,255,255,0.08), transparent 18%),
+                radial-gradient(circle at 80% 15%, rgba(248, 113, 113, 0.08), transparent 18%);
+    pointer-events:none;
+}
+
+.login-box{
+    width:380px;
+    padding:40px;
+    border-radius:28px;
+    background:rgba(15, 23, 42, 0.65);
+    border:1px solid rgba(255,255,255,0.18);
+    box-shadow:0 30px 90px rgba(0,0,0,0.28);
+    backdrop-filter:blur(18px);
+    position:relative;
+    overflow:hidden;
+}
+
+.login-box::after{
+    content:'';
+    position:absolute;
+    inset:0;
+    margin:10px;
+    border-radius:24px;
+    background:rgba(255,255,255,0.08);
+    filter: blur(12px);
+    pointer-events:none;
+}
+
+.login-box h2{
+    position:relative;
+    text-align:center;
+    margin-bottom:24px;
+    color:#e2e8f0;
+    letter-spacing:1px;
+    z-index:1;
+}
+
+.login-box input{
+    width:100%;
+    padding:14px 16px;
+    margin:12px 0;
+    border:none;
+    border-radius:16px;
+    background:rgba(255,255,255,0.12);
+    color:#f8fafc;
+    outline:none;
+    backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,0.18);
+    position:relative;
+    z-index:1;
+}
+
+.login-box input::placeholder{
+    color:rgba(226,232,240,0.65);
+}
+
+.login-box button{
+    width:100%;
+    padding:14px 16px;
+    margin-top:10px;
+    border:none;
+    border-radius:16px;
+    background:linear-gradient(135deg, #f59e0b, #22c55e);
+    color:white;
+    font-weight:700;
+    letter-spacing:0.4px;
+    cursor:pointer;
+    transition:transform .2s ease, box-shadow .2s ease;
+    box-shadow:0 18px 30px rgba(34,197,94,0.24);
+    position:relative;
+    z-index:1;
+}
+
+.login-box button:hover{
+    transform:translateY(-2px);
+    box-shadow:0 22px 35px rgba(34,197,94,0.32);
+}
+
+.dashboard{
+    display:none;
+}
+
+.sidebar{
+    width:260px;
+    background:rgba(15,23,42,0.86);
+    color:#e2e8f0;
+    height:100vh;
+    position:fixed;
+    border-right:1px solid rgba(255,255,255,0.1);
+    backdrop-filter:blur(16px);
+}
+
+.logo{
+    text-align:center;
+    padding:30px 20px;
+    font-size:26px;
+    font-weight:800;
+    letter-spacing:1px;
+    color:#7dd3fc;
+}
+
+.menu a{
+    display:block;
+    color:#cbd5e1;
+    text-decoration:none;
+    padding:16px 22px;
+    transition:.25s ease;
+    border-radius:18px;
+    margin:6px 12px;
+}
+
+.menu a:hover{
+    background:rgba(56,189,248,0.15);
+    color:#ffffff;
+}
+
+.main{
+    margin-left:260px;
+    padding:30px;
+}
+
+.header{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:space-between;
+    align-items:center;
+    gap:18px;
+}
+
+.header h1,
+.header h3{
+    margin:0;
+}
+
+.header h1{
+    font-size:2rem;
+    color:#e2e8f0;
+}
+
+.header h3{
+    color:#94a3b8;
+    font-weight:500;
+}
+
+.cards{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:22px;
+    margin-top:28px;
+}
+
+.card{
+    background:rgba(255,255,255,0.08);
+    border:1px solid rgba(255,255,255,0.12);
+    padding:26px;
+    border-radius:24px;
+    box-shadow:0 18px 45px rgba(0,0,0,0.16);
+    backdrop-filter:blur(16px);
+}
+
+.card h2{
+    color:#7dd3fc;
+    font-size:2.4rem;
+    margin-bottom:12px;
+}
+
+.card p{
+    margin:0;
+    color:#cbd5e1;
+}
+
+.table-box{
+    background:rgba(255,255,255,0.08);
+    margin-top:25px;
+    border-radius:25px;
+    padding:24px;
+    box-shadow:0 18px 45px rgba(0,0,0,0.12);
+    border:1px solid rgba(255,255,255,0.12);
+    backdrop-filter:blur(16px);
+}
+
+.table-box h2{
+    color:#e2e8f0;
+    margin-bottom:16px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th,td{
+    padding:14px 16px;
+}
+
+th{
+    text-align:left;
+    background:rgba(56,189,248,0.15);
+    color:#f8fafc;
+    border-bottom:1px solid rgba(255,255,255,0.08);
+}
+
+tr:nth-child(even) td{
+    background:rgba(255,255,255,0.04);
+}
+
+td{
+    color:#cbd5e1;
+    border-bottom:1px solid rgba(255,255,255,0.06);
+}
+
+.table-box .form-grid{
+    display:grid;
+    grid-template-columns:1.5fr 1fr 1fr auto;
+    gap:14px;
+    align-items:end;
+    margin-bottom:18px;
+}
+
+.table-box .form-grid input,
+.table-box .form-grid select,
+.table-box .form-grid button{
+    border-radius:16px;
+    border:1px solid rgba(255,255,255,0.16);
+    padding:14px 16px;
+    background:rgba(255,255,255,0.1);
+    color:#e2e8f0;
+}
+
+.table-box .form-grid select{
+    appearance:none;
+}
+
+.table-box .form-grid button{
+    background:linear-gradient(135deg,#22c55e,#38bdf8);
+    color:#fff;
+    font-weight:700;
+    cursor:pointer;
+    box-shadow:0 14px 28px rgba(34,197,94,0.2);
+}
+
+.table-box .form-grid button:hover{
+    transform:translateY(-1px);
+}
+
+.notification{
+    background:rgba(34,197,94,0.14);
+    color:#d1fae5;
+    padding:18px;
+    border-radius:18px;
+    margin-top:20px;
+    border:1px solid rgba(34,197,94,0.2);
+}
+
+.notification strong{
+    color:#bbf7d0;
+}
+
+.sticker-row{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:18px;
+    margin-top:24px;
+}
+
+.sticker-card{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    padding:18px;
+    border-radius:22px;
+    background:rgba(255,255,255,0.08);
+    border:1px solid rgba(255,255,255,0.12);
+    box-shadow:0 14px 30px rgba(0,0,0,0.1);
+    backdrop-filter:blur(16px);
+}
+
+.sticker-card .icon{
+    width:54px;
+    height:54px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:18px;
+    background:rgba(56,189,248,0.18);
+    color:#38bdf8;
+    font-size:1.6rem;
+}
+
+.sticker-card .info{
+    display:flex;
+    flex-direction:column;
+}
+
+.sticker-card .info strong{
+    font-size:1.05rem;
+    color:#e2e8f0;
+}
+
+.sticker-card .info span{
+    color:#94a3b8;
+    font-size:0.95rem;
+}
+
+.action-panel{
+    display:flex;
+    flex-wrap:wrap;
+    gap:14px;
+    margin-top:24px;
+}
+
+.action-button{
+    border:none;
+    border-radius:18px;
+    padding:14px 20px;
+    cursor:pointer;
+    font-weight:700;
+    color:#fff;
+    background:linear-gradient(135deg,#22c55e,#38bdf8);
+    box-shadow:0 16px 30px rgba(34,197,94,0.18);
+    transition:transform .2s ease, box-shadow .2s ease, background .3s ease;
+}
+
+.action-button:hover{
+    transform:translateY(-2px);
+    box-shadow:0 20px 34px rgba(34,197,94,0.24);
+}
+
+.table-controls{
+    margin:18px 0 10px;
+}
+
+.table-controls input{
+    width:100%;
+    padding:14px 18px;
+    border-radius:18px;
+    border:1px solid rgba(255,255,255,0.16);
+    background:rgba(255,255,255,0.1);
+    color:#e2e8f0;
+    outline:none;
+    transition:border .2s ease;
+}
+
+.table-controls input:focus{
+    border-color:rgba(56,189,248,0.8);
+}
+
+body.theme-alt{
+    background: radial-gradient(circle at top left, rgba(168,85,247,0.3), transparent 28%),
+                radial-gradient(circle at bottom right, rgba(59,130,246,0.24), transparent 22%),
+                linear-gradient(135deg,#120b26,#1f173f);
+}
+
+body.theme-alt .action-button{
+    background:linear-gradient(135deg,#8b5cf6,#22d3ee);
+}
+
+body.theme-alt .sticker-card .icon{
+    background:rgba(168,85,247,0.18);
+    color:#c084fc;
+}
+
+body.theme-alt .card h2{
+    color:#a78bfa;
+}
+
+.chart{
+    margin-top:25px;
+    background:rgba(255,255,255,0.08);
+    padding:24px;
+    border-radius:25px;
+    box-shadow:0 18px 45px rgba(0,0,0,0.12);
+    border:1px solid rgba(255,255,255,0.12);
+    backdrop-filter:blur(16px);
+}
+
+.chart h2{
+    color:#e2e8f0;
+    margin-bottom:18px;
+}
+
+.bar{
+    background:linear-gradient(90deg, rgba(56,189,248,0.95), rgba(34,197,94,0.95));
+    margin:12px 0;
+    color:white;
+    padding:12px 18px;
+    border-radius:999px;
+    font-weight:600;
+    box-shadow:0 12px 18px rgba(20,47,76,0.22);
+}
+
+@media (max-width: 900px) {
+    .main{
+        margin-left:0;
+    }
+
+    .sidebar{
+        position:relative;
+        width:100%;
+        height:auto;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="login-page" id="loginPage">
+
+<div class="login-box">
+<h2>SCMS Login</h2>
+<p class="login-note">Masukkan username dan password Anda untuk masuk.</p>
+
+<input type="text" id="username" placeholder="Username">
+
+<input type="password" id="password" placeholder="Password">
+
+<button onclick="login()">Masuk</button>
+</div>
+
+</div>
+
+<div class="dashboard" id="dashboard">
+
+<div class="sidebar">
+
+<div class="logo">
+SCMS
+</div>
+
+<div class="menu">
+<a href="#">Dashboard</a>
+<a href="#">Supplier</a>
+<a href="#">Stok</a>
+<a href="#">Distribusi</a>
+<a href="#">Laporan</a>
+<a href="#">Notifikasi</a>
+</div>
+
+</div>
+
+<div class="main">
+
+<div class="header">
+<h1>Supply Chain Monitoring System</h1>
+<h3>Admin</h3>
+</div>
+
+<div class="cards">
+
+<div class="card">
+<h2 id="supplierCount">25</h2>
+<p>Supplier Aktif</p>
+</div>
+
+<div class="card">
+<h2 id="totalStock">1250</h2>
+<p>Total Stok</p>
+</div>
+
+<div class="card">
+<h2>87</h2>
+<p>Distribusi Hari Ini</p>
+</div>
+
+<div class="card">
+<h2>98%</h2>
+<p>Tingkat Efisiensi</p>
+</div>
+
+</div>
+
+<div class="action-panel">
+    <button class="action-button" type="button" onclick="focusSupplier()">Tambah Supplier</button>
+    <button class="action-button" type="button" onclick="focusStock()">Tambah Stok</button>
+    <button class="action-button" type="button" onclick="focusDistribusi()">Distribusi Baru</button>
+    <button class="action-button" type="button" onclick="toggleTheme()">Ubah Tema</button>
+</div>
+
+<div class="notification">
+⚡ Notifikasi: Pengiriman Gudang Bekasi menuju Karawang telah selesai.
+</div>
+
+<div class="sticker-row">
+    <div class="sticker-card">
+        <div class="icon">📦</div>
+        <div class="info">
+            <strong>Produk Packaging</strong>
+            <span>Stok barang siap distribusi</span>
+        </div>
+    </div>
+    <div class="sticker-card">
+        <div class="icon">🚚</div>
+        <div class="info">
+            <strong>Pengiriman Cepat</strong>
+            <span>Tracking kiriman real-time</span>
+        </div>
+    </div>
+    <div class="sticker-card">
+        <div class="icon">🏭</div>
+        <div class="info">
+            <strong>Gudang Utama</strong>
+            <span>Stok terkontrol & aman</span>
+        </div>
+    </div>
+</div>
+
+<div class="table-box">
+<h2>Data Supplier</h2>
+<div class="form-grid">
+<input type="text" id="newSupplier" placeholder="Nama Supplier">
+<input type="text" id="newSupplierLocation" placeholder="Lokasi">
+<select id="newSupplierStatus">
+<option value="Aktif">Aktif</option>
+<option value="Tidak Aktif">Tidak Aktif</option>
+</select>
+<button type="button" onclick="addSupplier()">Tambah</button>
+</div>
+
+<table id="supplierTable">
+
+<tr>
+<th>Supplier</th>
+<th>Lokasi</th>
+<th>Status</th>
+</tr>
+
+<tr>
+<td>PT Kayaba Indonesia</td>
+<td>Cikarang</td>
+<td>Aktif</td>
+</tr>
+
+<tr>
+<td>PT Astra Otoparts</td>
+<td>Bekasi</td>
+<td>Aktif</td>
+</tr>
+
+<tr>
+<td>PT Denso</td>
+<td>Karawang</td>
+<td>Aktif</td>
+</tr>
+
+</table>
+</div>
+
+<div class="table-box">
+<h2>Data Stok Barang</h2>
+<div class="table-controls">
+<input type="search" id="searchStock" oninput="filterStock()" placeholder="Cari Barang...">
+</div>
+<div class="form-grid">
+<input type="text" id="newItem" placeholder="Nama Barang">
+<input type="number" id="newQty" min="1" placeholder="Jumlah">
+<select id="newStatus">
+<option value="Tersedia">Tersedia</option>
+<option value="Hampir Habis">Hampir Habis</option>
+<option value="Kosong">Kosong</option>
+</select>
+<button type="button" onclick="addStock()">Tambah</button>
+</div>
+
+<table id="stockTable">
+
+<tr>
+<th>Barang</th>
+<th>Jumlah</th>
+<th>Status</th>
+</tr>
+
+<tr>
+<td>Shock Absorber</td>
+<td>500</td>
+<td>Tersedia</td>
+</tr>
+
+<tr>
+<td>Bearing</td>
+<td>300</td>
+<td>Tersedia</td>
+</tr>
+
+<tr>
+<td>Piston</td>
+<td>450</td>
+<td>Tersedia</td>
+</tr>
+
+</table>
+</div>
+
+<div class="table-box">
+<h2>Distribusi Barang</h2>
+<div class="form-grid">
+<input type="text" id="newRegion" placeholder="Tujuan">
+<input type="number" id="newRegionQty" min="1" placeholder="Jumlah">
+<select id="newRegionStatus">
+<option value="Selesai">Selesai</option>
+<option value="Dalam Perjalanan">Dalam Perjalanan</option>
+<option value="Diproses">Diproses</option>
+</select>
+<button type="button" onclick="addDistribusi()">Tambah</button>
+</div>
+
+<table id="distribusiTable">
+
+<tr>
+<th>Tujuan</th>
+<th>Jumlah</th>
+<th>Status</th>
+</tr>
+
+<tr>
+<td>Karawang</td>
+<td>100</td>
+<td>Selesai</td>
+</tr>
+
+<tr>
+<td>Purwakarta</td>
+<td>75</td>
+<td>Dalam Perjalanan</td>
+</tr>
+
+<tr>
+<td>Bandung</td>
+<td>50</td>
+<td>Diproses</td>
+</tr>
+
+</table>
+</div>
+
+<div class="chart">
+
+<h2>Grafik Distribusi Bulanan</h2>
+
+<div class="bar" style="width:70%">Januari - 70%</div>
+<div class="bar" style="width:85%">Februari - 85%</div>
+<div class="bar" style="width:60%">Maret - 60%</div>
+<div class="bar" style="width:95%">April - 95%</div>
+
+</div>
+
+</div>
+</div>
+
+<script>
+function login(){
+    const user = document.getElementById("username").value.trim();
+    const pass = document.getElementById("password").value.trim();
+
+    if (!user || !pass) {
+        alert("Isi username dan password terlebih dahulu.");
+        return;
+    }
+
+    document.getElementById("loginPage").style.display = "none";
+    document.getElementById("dashboard").style.display = "block";
+}
+
+function addSupplier() {
+    const name = document.getElementById("newSupplier").value.trim();
+    const location = document.getElementById("newSupplierLocation").value.trim();
+    const status = document.getElementById("newSupplierStatus").value;
+    if (!name || !location) {
+        alert("Isi semua kolom supplier sebelum menambahkan.");
+        return;
+    }
+    const table = document.getElementById("supplierTable");
+    const row = table.insertRow(-1);
+    row.insertCell(0).textContent = name;
+    row.insertCell(1).textContent = location;
+    row.insertCell(2).textContent = status;
+    document.getElementById("newSupplier").value = "";
+    document.getElementById("newSupplierLocation").value = "";
+    document.getElementById("newSupplierStatus").value = "Aktif";
+    const supplierCount = document.getElementById("supplierCount");
+    supplierCount.textContent = Number(supplierCount.textContent) + 1;
+}
+
+function addStock() {
+    const item = document.getElementById("newItem").value.trim();
+    const qty = Number(document.getElementById("newQty").value);
+    const status = document.getElementById("newStatus").value;
+    if (!item || !qty) {
+        alert("Isi nama barang dan jumlahnya terlebih dahulu.");
+        return;
+    }
+    const table = document.getElementById("stockTable");
+    const row = table.insertRow(-1);
+    row.insertCell(0).textContent = item;
+    row.insertCell(1).textContent = qty;
+    row.insertCell(2).textContent = status;
+    document.getElementById("newItem").value = "";
+    document.getElementById("newQty").value = "";
+    document.getElementById("newStatus").value = "Tersedia";
+    const totalStock = document.getElementById("totalStock");
+    totalStock.textContent = Number(totalStock.textContent) + qty;
+}
+
+function addDistribusi() {
+    const tujuan = document.getElementById("newRegion").value.trim();
+    const qty = Number(document.getElementById("newRegionQty").value);
+    const status = document.getElementById("newRegionStatus").value;
+    if (!tujuan || !qty) {
+        alert("Isi tujuan dan jumlah distribusi terlebih dahulu.");
+        return;
+    }
+    const table = document.getElementById("distribusiTable");
+    const row = table.insertRow(-1);
+    row.insertCell(0).textContent = tujuan;
+    row.insertCell(1).textContent = qty;
+    row.insertCell(2).textContent = status;
+    document.getElementById("newRegion").value = "";
+    document.getElementById("newRegionQty").value = "";
+    document.getElementById("newRegionStatus").value = "Selesai";
+}
+
+function focusSupplier() {
+    document.getElementById("newSupplier").focus();
+}
+
+function focusStock() {
+    document.getElementById("newItem").focus();
+}
+
+function focusDistribusi() {
+    document.getElementById("newRegion").focus();
+}
+
+function toggleTheme() {
+    document.body.classList.toggle("theme-alt");
+}
+
+function filterStock() {
+    const query = document.getElementById("searchStock").value.toLowerCase();
+    const table = document.getElementById("stockTable");
+    const rows = table.querySelectorAll("tbody tr, tr");
+    rows.forEach((row, index) => {
+        if (index === 0) return;
+        const item = row.cells[0].textContent.toLowerCase();
+        row.style.display = item.includes(query) ? "table-row" : "none";
+    });
+}
+</script>
+
+</body>
+</html>
